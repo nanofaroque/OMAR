@@ -1,0 +1,309 @@
+% references.bib -- verified 2026-11-12
+% Field verification sources noted above each entry.
+% Web resources use the ACM-Reference-Format "lastaccessed" field
+% (rendered as "Retrieved <date> from <url>").
+
+% ---------------------------------------------------------------------------
+% Information-flow control and protection foundations
+% ---------------------------------------------------------------------------
+
+% Verified: Crossref metadata for DOI 10.1145/360051.360056 (CACM 19(5), 236-243, May 1976).
+@article{denning1976,
+  author    = {Dorothy E. Denning},
+  title     = {A Lattice Model of Secure Information Flow},
+  journal   = {Communications of the ACM},
+  volume    = {19},
+  number    = {5},
+  pages     = {236--243},
+  year      = {1976},
+  month     = may,
+  doi       = {10.1145/360051.360056},
+}
+
+% Verified: Crossref metadata for DOI 10.1145/268998.266669 (SOSP '97, pp. 129-142).
+@inproceedings{myers1997,
+  author    = {Andrew C. Myers and Barbara Liskov},
+  title     = {A Decentralized Model for Information Flow Control},
+  booktitle = {Proceedings of the 16th ACM Symposium on Operating Systems Principles (SOSP '97)},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  pages     = {129--142},
+  year      = {1997},
+  doi       = {10.1145/268998.266669},
+}
+
+% Verified: Crossref metadata for DOI 10.1145/1294261.1294293 (SOSP '07, pp. 321-334, 7 authors).
+@inproceedings{flume,
+  author    = {Maxwell Krohn and Alexander Yip and Micah Brodsky and Natan Cliffer and M. Frans Kaashoek and Eddie Kohler and Robert Morris},
+  title     = {Information Flow Control for Standard {OS} Abstractions},
+  booktitle = {Proceedings of the 21st ACM SIGOPS Symposium on Operating Systems Principles (SOSP '07)},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  pages     = {321--334},
+  year      = {2007},
+  doi       = {10.1145/1294261.1294293},
+}
+
+% Verified: USENIX OSDI '06 paper page (usenix.org/legacy/events/osdi06/tech/zeldovich.html):
+% title, 4 authors, pp. 263-278. USENIX proceedings have no DOI.
+@inproceedings{histar,
+  author    = {Nickolai Zeldovich and Silas Boyd-Wickizer and Eddie Kohler and David Mazi{\`e}res},
+  title     = {Making Information Flow Explicit in {HiStar}},
+  booktitle = {Proceedings of the 7th USENIX Symposium on Operating Systems Design and Implementation (OSDI '06)},
+  publisher = {USENIX Association},
+  address   = {Seattle, WA, USA},
+  pages     = {263--278},
+  year      = {2006},
+  url       = {https://www.usenix.org/legacy/events/osdi06/tech/zeldovich.html},
+}
+
+% Verified: Crossref metadata for DOI 10.1109/PROC.1975.9939 (Proc. IEEE 63(9), 1278-1308);
+% full first names from Saltzer's MIT publications page.
+@article{saltzer1975,
+  author    = {Jerome H. Saltzer and Michael D. Schroeder},
+  title     = {The Protection of Information in Computer Systems},
+  journal   = {Proceedings of the IEEE},
+  volume    = {63},
+  number    = {9},
+  pages     = {1278--1308},
+  year      = {1975},
+  month     = sep,
+  doi       = {10.1109/PROC.1975.9939},
+}
+
+% ---------------------------------------------------------------------------
+% Prompt injection and agent security
+% ---------------------------------------------------------------------------
+
+% Verified: Crossref metadata for DOI 10.1145/3605764.3623985 (AISec '23, pp. 79-90).
+@inproceedings{greshake2023,
+  author    = {Kai Greshake and Sahar Abdelnabi and Shailesh Mishra and Christoph Endres and Thorsten Holz and Mario Fritz},
+  title     = {Not What You've Signed Up For: Compromising Real-World {LLM}-Integrated Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23)},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  pages     = {79--90},
+  year      = {2023},
+  doi       = {10.1145/3605764.3623985},
+}
+
+% Verified: proceedings.neurips.cc abstract page (NeurIPS 2024 Datasets and Benchmarks Track)
+% and Crossref metadata for DOI 10.52202/079017-2636 (vol. 37, pp. 82895-82920).
+@inproceedings{agentdojo,
+  author    = {Edoardo Debenedetti and Jie Zhang and Mislav Balunovi{\'c} and Luca Beurer-Kellner and Marc Fischer and Florian Tram{\`e}r},
+  title     = {{AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for {LLM} Agents},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Datasets and Benchmarks Track},
+  publisher = {Curran Associates, Inc.},
+  pages     = {82895--82920},
+  year      = {2024},
+  doi       = {10.52202/079017-2636},
+}
+
+% Verified: arXiv 2503.18813 later published at IEEE SaTML 2026; Crossref metadata for
+% DOI 10.1109/SaTML68715.2026.00040 (pp. 587-618, 10 authors). Venue version cited.
+@inproceedings{camel,
+  author    = {Edoardo Debenedetti and Ilia Shumailov and Tianqi Fan and Jamie Hayes and Nicholas Carlini and Daniel Fabian and Christoph Kern and Chongyang Shi and Andreas Terzis and Florian Tram{\`e}r},
+  title     = {Defeating Prompt Injections by Design},
+  booktitle = {2026 IEEE Conference on Secure and Trustworthy Machine Learning (SaTML)},
+  publisher = {IEEE},
+  pages     = {587--618},
+  year      = {2026},
+  doi       = {10.1109/SaTML68715.2026.00040},
+}
+
+% Verified: arXiv API record for 2505.23643 (v2; 9 authors). A NeurIPS 2026 poster page
+% (neurips.cc/virtual/2026/...) lists this paper, but proceedings are not yet published
+% (conference is Dec 2026), so the arXiv version is cited.
+@misc{fides,
+  author        = {Manuel Costa and Boris K{\"o}pf and Aashish Kolluri and Andrew Paverd and Mark Russinovich and Ahmed Salem and Shruti Tople and Lukas Wutschitz and Santiago Zanella-B{\'e}guelin},
+  title         = {Securing {AI} Agents with Information-Flow Control},
+  year          = {2025},
+  eprint        = {2505.23643},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CR},
+  doi           = {10.48550/arXiv.2505.23643},
+}
+
+% Verified: arXiv API record for 2504.11703 (v3, revised May 2026). Title changed from
+% "Progent: Programmable Privilege Control for LLM Agents" (v1/v2) to the v3 title below.
+% No published venue found.
+@misc{progent,
+  author        = {Tianneng Shi and Jingxuan He and Zhun Wang and Hongwei Li and Linyu Wu and Wenbo Guo and Dawn Song},
+  title         = {{Progent}: Securing {AI} Agents with Privilege Control},
+  year          = {2025},
+  eprint        = {2504.11703},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CR},
+  doi           = {10.48550/arXiv.2504.11703},
+}
+
+% Verified: NDSS 2025 paper page (title, 5 authors) and Crossref metadata for
+% DOI 10.14722/ndss.2025.241131. Note: Crossref lists the title as "... for LLM-Based
+% Systems"; the NDSS page and paper PDF use "... for LLM-Based Agentic Systems" (used here).
+@inproceedings{isolategpt,
+  author    = {Yuhao Wu and Franziska Roesner and Tadayoshi Kohno and Ning Zhang and Umar Iqbal},
+  title     = {{IsolateGPT}: An Execution Isolation Architecture for {LLM}-Based Agentic Systems},
+  booktitle = {Proceedings of the 32nd Network and Distributed System Security Symposium (NDSS 2025)},
+  publisher = {Internet Society},
+  address   = {San Diego, CA, USA},
+  year      = {2025},
+  doi       = {10.14722/ndss.2025.241131},
+}
+
+% ---------------------------------------------------------------------------
+% Guardrails
+% ---------------------------------------------------------------------------
+
+% Verified: arXiv API record for 2312.06674 (11 authors). No published venue found.
+@misc{llamaguard,
+  author        = {Hakan Inan and Kartikeya Upasani and Jianfeng Chi and Rashi Rungta and Krithika Iyer and Yuning Mao and Michael Tontchev and Qing Hu and Brian Fuller and Davide Testuggine and Madian Khabsa},
+  title         = {{Llama Guard}: {LLM}-based Input-Output Safeguard for Human-{AI} Conversations},
+  year          = {2023},
+  eprint        = {2312.06674},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  doi           = {10.48550/arXiv.2312.06674},
+}
+
+% Verified: arXiv API record for 2505.03574 (19 authors). No published venue found.
+@misc{llamafirewall,
+  author        = {Sahana Chennabasappa and Cyrus Nikolaidis and Daniel Song and David Molnar and Stephanie Ding and Shengye Wan and Spencer Whitman and Lauren Deason and Nicholas Doucette and Abraham Montilla and Alekhya Gampa and Beto de Paola and Dominik Gabi and James Crnkovich and Jean-Christophe Testud and Kat He and Rashnil Chaturvedi and Wu Zhou and Joshua Saxe},
+  title         = {{LlamaFirewall}: An Open Source Guardrail System for Building Secure {AI} Agents},
+  year          = {2025},
+  eprint        = {2505.03574},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CR},
+  doi           = {10.48550/arXiv.2505.03574},
+}
+
+% Verified: Crossref metadata for DOI 10.18653/v1/2023.emnlp-demo.40 (EMNLP 2023 System
+% Demonstrations, pp. 431-445, 5 authors).
+@inproceedings{nemoguardrails,
+  author    = {Traian Rebedea and Razvan Dinu and Makesh Narsimhan Sreedhar and Christopher Parisien and Jonathan Cohen},
+  title     = {{NeMo} {Guardrails}: A Toolkit for Controllable and Safe {LLM} Applications with Programmable Rails},
+  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
+  publisher = {Association for Computational Linguistics},
+  address   = {Singapore},
+  pages     = {431--445},
+  year      = {2023},
+  doi       = {10.18653/v1/2023.emnlp-demo.40},
+}
+
+% ---------------------------------------------------------------------------
+% Authorization languages and infrastructure
+% ---------------------------------------------------------------------------
+
+% Verified: Crossref metadata for DOI 10.1145/3649835 (PACMPL 8(OOPSLA1), pp. 670-697,
+% 15 authors); article number 118 per ACM DL listing.
+@article{cedar,
+  author    = {Joseph W. Cutler and Craig Disselkoen and Aaron Eline and Shaobo He and Kyle Headley and Michael Hicks and Kesha Hietala and Eleftherios Ioannidis and John Kastner and Anwar Mamat and Darin McAdams and Matt McCutchen and Neha Rungta and Emina Torlak and Andrew M. Wells},
+  title     = {Cedar: A New Language for Expressive, Fast, Safe, and Analyzable Authorization},
+  journal   = {Proceedings of the ACM on Programming Languages},
+  volume    = {8},
+  number    = {OOPSLA1},
+  pages     = {670--697},
+  year      = {2024},
+  month     = apr,
+  doi       = {10.1145/3649835},
+}
+
+% Verified: OASIS document page (OASIS Standard, 22 January 2013, editor Erik Rissanen).
+@misc{xacml,
+  author       = {{OASIS}},
+  title        = {{eXtensible Access Control Markup Language (XACML)} Version 3.0},
+  howpublished = {OASIS Standard, edited by Erik Rissanen},
+  year         = {2013},
+  month        = jan,
+  url          = {https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html},
+  lastaccessed = {November 12, 2026},
+}
+
+% Verified: openpolicyagent.org/docs (general-purpose policy engine; CNCF graduated project).
+@misc{opa,
+  author       = {{Open Policy Agent Authors}},
+  title        = {Open Policy Agent ({OPA})},
+  howpublished = {Cloud Native Computing Foundation project},
+  year         = {2026},
+  url          = {https://www.openpolicyagent.org/docs},
+  lastaccessed = {November 12, 2026},
+}
+
+% Verified: envoyproxy.io docs; External Authorization (ext_authz) HTTP filter page.
+% (ext_proc page lives alongside at .../http_filters/ext_proc_filter.)
+@misc{envoy,
+  author       = {{Envoy Project Authors}},
+  title        = {Envoy Proxy: External Authorization ({ext\_authz}) and External Processing ({ext\_proc}) {HTTP} Filters},
+  year         = {2026},
+  url          = {https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_authz_filter},
+  lastaccessed = {November 12, 2026},
+}
+
+% Verified: modelcontextprotocol.io/specification/latest (current revision 2026-07-28).
+@misc{mcp,
+  author       = {{Model Context Protocol Authors}},
+  title        = {Model Context Protocol Specification},
+  howpublished = {Protocol revision 2026-07-28},
+  year         = {2026},
+  url          = {https://modelcontextprotocol.io/specification},
+  lastaccessed = {November 12, 2026},
+}
+
+% Verified: arXiv API (arXiv:2608.12172v1, 12 Aug 2026): title, 4 authors, cs.MA.
+@misc{agentnet,
+  author        = {Van Tran and Taveesh Sharma and Tajveer Singh Dhesi and Nick Feamster},
+  title         = {Rethinking Agent Security as a Networking Problem},
+  year          = {2026},
+  eprint        = {2608.12172},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.MA},
+  doi           = {10.48550/arXiv.2608.12172},
+}
+
+% Verified: Crossref metadata for DOI 10.1145/1282380.1282382: title, subtitle,
+% 6 authors, SIGCOMM '07, pp. 1-12.
+@inproceedings{ethane,
+  author    = {Martin Casado and Michael J. Freedman and Justin Pettit and Jianying Luo and Nick McKeown and Scott Shenker},
+  title     = {Ethane: Taking Control of the Enterprise},
+  booktitle = {Proceedings of the ACM SIGCOMM 2007 Conference},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  pages     = {1--12},
+  year      = {2007},
+  doi       = {10.1145/1282380.1282382},
+}
+
+% Verified: USENIX Security '06 paper page and its BibTeX (title, 6 authors).
+% Tran et al. also list Scott Shenker; USENIX does not, so he is omitted.
+% USENIX proceedings have no DOI.
+@inproceedings{sane,
+  author    = {Martin Casado and Tal Garfinkel and Aditya Akella and Michael J. Freedman and Dan Boneh and Nick McKeown},
+  title     = {{SANE}: A Protection Architecture for Enterprise Networks},
+  booktitle = {Proceedings of the 15th USENIX Security Symposium},
+  publisher = {USENIX Association},
+  address   = {Vancouver, BC, Canada},
+  year      = {2006},
+  url       = {https://www.usenix.org/conference/15th-usenix-security-symposium/sane-protection-architecture-enterprise-networks},
+}
+
+% Verified: a2a-protocol.org/latest/specification (v1.0; JSON-RPC 2.0, gRPC and
+% HTTP+JSON/REST bindings; Linux Foundation project since June 2025).
+@misc{a2a,
+  author       = {{A2A Project Authors}},
+  title        = {{Agent2Agent (A2A)} Protocol Specification},
+  howpublished = {Version 1.0, Linux Foundation},
+  year         = {2026},
+  url          = {https://a2a-protocol.org/latest/specification/},
+  lastaccessed = {November 22, 2026},
+}
+
+% Verified: ecma-international.org ECMA-430 page (1st edition, December 2025, TC56).
+% Bindings: ECMA-431 (HTTP/HTTPS), ECMA-432 (WebSocket), ECMA-433 (AMQP).
+@misc{nlip,
+  author       = {{Ecma International}},
+  title        = {{ECMA-430}: Natural Language Interaction Protocol ({NLIP})},
+  howpublished = {1st edition},
+  year         = {2025},
+  month        = dec,
+  url          = {https://ecma-international.org/publications-and-standards/standards/ecma-430/},
+  lastaccessed = {November 22, 2026},
+}

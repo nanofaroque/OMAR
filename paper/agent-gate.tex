@@ -1,0 +1,895 @@
+%%
+%% agent-gate.tex: the Agent Gate paper.
+%% Renamed from the ACM sample `sigplan.tex', as its notice requires of
+%% modified versions. The preamble adapts the sample's publication metadata
+%% for a hackathon submission and adds the block marked "AGENT GATE".
+%%
+%% Limits: 5 pages of main content, plus up to 2 pages of references and
+%% appendix (7 pages total), ACM double-column format.
+%%
+%% Build: latexmk -pdf agent-gate.tex
+%%
+%% This is file `sigplan.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% samples.dtx  (with options: `all,proceedings,sigplan')
+%%
+%% IMPORTANT NOTICE:
+%%
+%% For the copyright see the source file.
+%%
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from sigplan.tex.
+%%
+%% For distribution of the original source see the terms
+%% for copying and modification in the file samples.dtx.
+%%
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+%%
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%% The first command in your LaTeX source must be the \documentclass
+%% command.
+%%
+%% For submission and review of your manuscript please change the
+%% command to \documentclass[manuscript, screen, review]{acmart}.
+%%
+%% When submitting camera ready or to TAPS, please change the command
+%% to \documentclass[sigconf]{acmart} or whichever template is required
+%% for your publication.
+%%
+%%
+\documentclass[sigplan,screen,nonacm]{acmart}
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Hackathon submission, not an ACM publication. Publication metadata
+%% must be supplied by the organizers if the report is later accepted.
+\setcopyright{none}
+\acmYear{2026}
+\acmDOI{}
+\acmISBN{}
+\acmConference[NDSS SafeOSE '27 Hackathon]{Open-Source AI Security
+  Hackathon}{November 2026}{}
+\acmBooktitle{Open-Source AI Security Hackathon submission}
+
+
+%%
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+%%\acmSubmissionID{123-A56-BU3}
+
+%%
+%% For managing citations, it is recommended to use bibliography
+%% files in BibTeX format.
+%%
+%% You can then either use BibTeX with the ACM-Reference-Format style,
+%% or BibLaTeX with the acmnumeric or acmauthoryear sytles, that include
+%% support for advanced citation of software artefact from the
+%% biblatex-software package, also separately available on CTAN.
+%%
+%% Look at the sample-*-biblatex.tex files for templates showcasing
+%% the biblatex styles.
+%%
+%%
+%% The majority of ACM publications use numbered citations and
+%% references.  The command \citestyle{authoryear} switches to the
+%% "author year" style.
+%%
+%% If you are preparing content for an event
+%% sponsored by ACM SIGGRAPH, you must use the "author year" style of
+%% citations and references.
+%% Uncommenting
+%% the next command will enable that style.
+%%\citestyle{acmauthoryear}
+
+%% AGENT GATE: packages and macros. None changes margins, typefaces,
+%% spacing or list definitions.
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+\newcommand{\sys}{OMAR}
+\newcommand{\lbl}[1]{\textsf{#1}}
+
+\lstdefinelanguage{cedar}{
+  morekeywords={permit,forbid,when,unless,principal,action,resource,in,
+    like,has,true,false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]",
+}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  breaklines=true,
+}
+%% AGENT GATE: end of additions.
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+\title[\sys]{\sys{}---every agent action, observed, mediated,
+  authorized, and routed}
+
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+\author{Md Omar Faroque}
+\email{omarfaroque@microsoft.com}
+\affiliation{%
+  \institution{Microsoft}
+  \country{USA}
+}
+
+%%
+%% By default, the full list of authors will be used in the page
+%% headers. Often, this list is too long, and will overlap
+%% other information printed in the page headers. This command allows
+%% the author to define a more concise list
+%% of authors' names for this purpose.
+\renewcommand{\shortauthors}{Faroque}
+
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+\begin{abstract}
+  AI agents read data through one tool and act through another, so a
+  single prompt can move internal email into a public GitHub comment.
+  Existing defenses track such flows inside the agent, which requires
+  rebuilding it and leaves the policy with the agent's developer rather
+  than the data owner. We present \sys, which enforces information-flow
+  control outside the agent, at the protocol layer. An Envoy gateway on
+  the path of every model and Model Context Protocol (MCP) request keeps
+  a monotonically growing set of sensitivity labels per conversation,
+  learned from the classification each tool attaches to its results, and
+  evaluates every later request against Cedar policies that each
+  customer writes and manages in a control plane. Neither the agent nor
+  the tools change, the agent cannot remove a label, and a policy change
+  takes effect within the gateway's 5\,s refresh interval without a
+  restart. In our prototype, the gateway enforced all 16 tested policy
+  scenarios and added about 0.9\,ms (median) to an allowed tool call;
+  calls it blocks never reach the tool.
+\end{abstract}
+
+%%
+%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm.
+%% Please copy and paste the code instead of the example below.
+%%
+%% AGENT GATE: confirm these concepts with the tool above before submission.
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10002978.10002991.10002993</concept_id>
+  <concept_desc>Security and privacy~Access control</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10002978.10003014</concept_id>
+  <concept_desc>Security and privacy~Network security</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10010147.10010178</concept_id>
+  <concept_desc>Computing methodologies~Artificial intelligence</concept_desc>
+  <concept_significance>100</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Security and privacy~Access control}
+\ccsdesc[300]{Security and privacy~Network security}
+\ccsdesc[100]{Computing methodologies~Artificial intelligence}
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+\keywords{AI agents, information-flow control, Model Context Protocol,
+  Cedar, policy enforcement, data loss prevention}
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+
+%% ======================= MAIN CONTENT: 5 PAGES =======================
+
+\section{Introduction}
+\label{sec:intro}
+
+Consider an engineer who maintains an open-source library and asks an
+agent: \emph{``A customer emailed me a bug report; file it as an issue
+on our GitHub repository.''} Support-to-engineering handoffs like this
+are routine, and the agent does them well. It reads the email, which
+also holds the customer's name, contract tier, internal host names and
+a log excerpt with an access token, and files a faithful issue. Each
+step is a legitimate use of a tool the agent was given; together they
+publish private customer data on a public tracker. The model has no reason
+to hesitate, since the request is ordinary, and an attacker who controls
+any text the agent reads can request the same flow deliberately through
+indirect prompt injection~\cite{greshake2023}.
+
+The problem is a \emph{flow} across requests, not a property of any one
+request. A content filter that inspects each request in
+isolation~\cite{llamaguard,nemoguardrails,llamafirewall} sees a GitHub
+comment, not where its content came from. Recent defenses track flows
+inside the agent: CaMeL~\cite{camel} runs agent plans in a custom
+interpreter with capabilities on values, and FIDES~\cite{fides} adds
+labels to the planner. They are precise, but they require rebuilding the
+agent, they bind enforcement to one framework, and their policy belongs
+to whoever builds the agent. Enterprises, in contrast, govern data
+centrally, through access control and data-loss-prevention rules owned
+by the data owner, and increasingly run agents they did not build.
+
+Networks faced a similar problem long ago. A switch does not trust the
+hosts it connects: it checks every packet against rules that a
+controller installs, and Ethane~\cite{ethane} and SANE~\cite{sane}
+showed that one centrally specified policy, enforced on a path that no
+host can bypass, can govern an enterprise. Tran et
+al.~\cite{agentnet} argue that agent security should be approached the
+same way. An agent does harm when it acts, and it acts through tool
+calls, so the tool call is the agent's packet.
+
+\sys{} is a switch for tool calls. It controls the flow of information
+\emph{outside} the agent, at the protocol layer, under policies that the
+\emph{customer} writes. Agents already speak standard protocols, the
+OpenAI-style chat API to models and the Model Context Protocol
+(MCP)~\cite{mcp} to tools, so a gateway on that path observes every
+request and every tool result. Each request is observed, mediated
+against what its conversation has already seen, authorized by the
+customer's policy, and only then routed. \sys{} makes three choices:
+\begin{itemize}
+\item \textbf{Mediation on the request path.} An Envoy
+  proxy~\cite{envoy} intercepts every model and tool request; a policy
+  engine beside it decides, and the proxy enforces. The agent and the
+  tools are unchanged.
+\item \textbf{Labels as a contract.} Each tool declares the
+  classification of its result in MCP result metadata. The gateway adds
+  that label to the conversation, and only the gateway holds the
+  conversation's labels: a caller can add labels but never remove one.
+\item \textbf{Customer-owned, analyzable policy.} Each tenant writes
+  policies in Cedar~\cite{cedar} over the conversation's labels and the
+  request's destination and tool, stored in a control plane and fetched
+  by every gateway.
+\end{itemize}
+
+\noindent Our contributions are:
+\begin{itemize}
+\item an architecture for conversation-level information-flow control of
+  AI agents, enforced at the protocol layer with no changes to agents or
+  MCP servers (\S\ref{sec:design});
+\item a mapping of agent traffic to Cedar authorization requests, with
+  graded verdicts (allow, transform, sanitize, deny) and a monotonicity
+  property for conversation labels (\S\ref{sec:policy});
+\item an open implementation on Envoy, with a multi-tenant control plane
+  (\S\ref{sec:impl}); and
+\item an evaluation of policy enforcement, overhead and policy update
+  latency (\S\ref{sec:eval}).
+\end{itemize}
+
+\section{Background and Threat Model}
+\label{sec:threat}
+
+\paragraph{MCP}
+MCP~\cite{mcp} is JSON-RPC between an agent and a tool server,
+independent of transport. Revision 2026-07-28 defines \emph{stdio}, for
+a server launched as a local subprocess, and \emph{Streamable HTTP}, for
+a remote one. Only the latter crosses the network, so it is what
+\sys{} mediates. The revision made it stateless, with no sessions and
+no standalone GET stream: each client message is a self-contained POST,
+answered with JSON or a request-scoped SSE stream. \texttt{tools/call}
+invokes a tool by name, and messages carry an extensible
+\texttt{\_meta} object. The method and tool name are mirrored into
+\texttt{Mcp-Method} and \texttt{Mcp-Name} headers, but the body is
+authoritative. Statelessness is what a gateway needs: every tool call is
+its own request, arguments included, and no earlier check carries over.
+
+\paragraph{Cedar}
+Cedar~\cite{cedar} is a policy language over principals, actions and
+resources with entity attributes. A request is allowed if some
+\texttt{permit} matches and no \texttt{forbid} matches; with no matching
+policy it is denied. Policies are validated against a schema and are
+amenable to automated analysis.
+
+\paragraph{Parties and trust}
+The \emph{agent developer} owns the agent, the \emph{tool vendor} owns
+an MCP server, and the \emph{customer} owns the data and the policy.
+The customer, and the gateway and control plane acting for it, are
+trusted. The model is not: it may be
+mistaken, misaligned or prompt-injected, so \sys{} assumes it will put
+anything it has seen into any tool argument. The agent's code makes no
+security decision; it only delivers requests.
+(A1) \emph{Complete mediation}~\cite{saltzer1975}: the agent reaches
+models and tools only through the gateway. The agent is configured to
+send every request there, and the deployment must leave it no other
+route, for instance by having tool servers accept requests only from the
+gateway. Tools run as local stdio subprocesses are out of reach.
+(A2) \emph{Trusted provenance}: the classification in each result's
+provenance record matches the data; the gateway does not verify it.
+(A3) \emph{Bound identity}: the tenant and conversation identifiers on
+a request belong to the caller. A3 does not yet hold in our prototype,
+where the client asserts both (\S\ref{sec:discussion}).
+
+\paragraph{Goal and non-goals}
+The goal is confidentiality across tools: once a conversation has
+received data with label $\ell$, no later request in it reaches a
+destination that the customer's policy closes to $\ell$. Covert and
+timing channels, the content of the model's reply to the user, and
+the correctness of tool provenance beyond A2 are out of scope.
+
+\section{Design}
+\label{sec:design}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      box/.style={draw, rounded corners=2pt, align=center,
+        minimum height=8mm, inner sep=2pt},
+      arr/.style={-{Stealth[length=4pt]}},
+      stepno/.style={circle, draw, fill=white, inner sep=0.6pt,
+        font=\tiny\bfseries},
+    ]
+    \node[box, text width=1.0cm] (agent) at (0,0) {Agent};
+    \node[box, text width=2.5cm] (envoy) at (3.35,0)
+      {\textbf{Envoy} (PEP)\\ext\_authz, ext\_proc,\\forward proxy};
+    \node[box, text width=1.3cm, minimum height=6mm] (tools)
+      at (6.75,0.45) {MCP servers};
+    \node[box, text width=1.3cm, minimum height=6mm] (llm)
+      at (6.75,-0.45) {Model API};
+    \node[box, text width=1.25cm] (authz) at (2.6,-1.45)
+      {ext\_authz\\Cedar decision};
+    \node[box, text width=1.25cm] (proc) at (4.1,-1.45)
+      {ext\_proc\\strip, redact, label};
+    \node[box, text width=1.25cm] (pstore) at (2.6,-2.5)
+      {PolicyStore\\tenant policies};
+    \node[box, text width=1.25cm] (chats) at (4.1,-2.5)
+      {ChatStore\\labels, retries};
+    \node[font=\scriptsize\itshape, anchor=north] (englbl)
+      at (3.35,-2.92) {policy engine (PDP)};
+    \node[draw, dashed, rounded corners=3pt, inner sep=2pt,
+      fit=(authz)(proc)(pstore)(chats)(englbl)] (engine) {};
+    \node[draw, dotted, rounded corners=3pt, inner sep=3pt,
+      fit=(envoy)(engine)] (pair) {};
+    \node[anchor=north, font=\scriptsize\itshape] at (pair.south)
+      {gateway pair (one network namespace)};
+    \node[box, text width=1.0cm] (cp) at (0,-2.5)
+      {\textbf{Control plane} (PAP)};
+    \node[box, text width=1.0cm, minimum height=6mm] (admin)
+      at (0,-1.3) {Admin};
+    \draw[arr] (agent) -- node[stepno, above, pos=0.4]{1} (envoy);
+    \draw[arr] (envoy.east) -- node[stepno, above, pos=0.75]{3}
+      (tools.west);
+    \draw[arr] (envoy.east) -- (llm.west);
+    \draw[arr, {Stealth[length=4pt]}-{Stealth[length=4pt]}]
+      (envoy.south -| authz) -- node[stepno, left]{2} (authz);
+    \draw[arr, {Stealth[length=4pt]}-{Stealth[length=4pt]}]
+      (envoy.south -| proc) -- node[stepno, right]{4} (proc);
+    \draw (authz) -- (pstore);
+    \draw (authz.south east) -- (chats.north west);
+    \draw[arr] (proc) -- (chats);
+    \draw[arr] (pstore.west) -- node[above, pos=0.6]{fetch} (cp.east |- pstore.west);
+    \draw[arr] (admin) -- node[right]{REST} (cp);
+  \end{tikzpicture}
+  \caption{\sys{} architecture. Every model and tool request crosses
+    the gateway pair. Numbers trace one tool call: (1) the agent sends
+    it to Envoy; (2) ext\_authz decides from the tenant's policies and
+    the conversation's labels; (3) Envoy forwards it; (4) on the
+    response, ext\_proc adds the result's classification to the
+    conversation.}
+  \Description{The agent sends all requests to Envoy. Envoy calls two
+    gRPC services of a policy engine that shares its network namespace:
+    ext\_authz, which decides each request using a policy store and a
+    chat store, and ext\_proc, which rewrites requests and records the
+    classification of each tool result in the chat store. Allowed
+    requests go to MCP servers or the model API. The policy store
+    fetches each tenant's policies from a control plane, which an
+    administrator manages through a REST API.}
+  \label{fig:arch}
+\end{figure}
+
+Figure~\ref{fig:arch} shows the system. In policy-architecture
+terms~\cite{xacml}, Envoy is the policy enforcement point, the policy
+engine is the decision point, and the control plane is the
+administration point. The engine implements two gRPC services that
+share two stores. ext\_authz reads the PolicyStore, which caches each
+tenant's compiled policies, and the ChatStore, which maps a tenant and
+conversation to its labels and pending retries. ext\_proc writes the
+ChatStore as tool results pass back. The loop between them is the
+mechanism: a result labeled at step~4 of one call is an input to
+step~2 of every later call in the same conversation.
+
+\subsection{Request Path}
+\label{sec:path}
+
+The agent sends every request to a single Envoy listener, with the real
+destination in the \texttt{Host} header. Envoy applies three filters in
+order. \emph{ext\_authz} sends the headers and body to the policy engine
+and waits for a verdict; a blocked request is answered by the gateway and
+never reaches its destination. \emph{ext\_proc} lets the engine rewrite
+the request (to strip gateway metadata or redact) and read the response.
+A \emph{dynamic forward proxy} then resolves whatever the \texttt{Host}
+names, so adding a tool server needs no gateway configuration. Both
+gRPC filters fail closed, and requests whose \texttt{Host} names the
+gateway's own components are always denied, so no tenant can aim the
+proxy at the gateway or the control plane.
+
+The engine identifies an MCP request by its JSON-RPC body, not by
+headers alone: it decides on the tool name the server will actually
+execute and rejects a request whose \texttt{Mcp-Method} or
+\texttt{Mcp-Name} header disagrees with the body. JSON-RPC batches, which
+MCP no longer defines, are refused so that a call cannot hide inside
+one. Tenant and conversation identifiers travel in reserved
+\texttt{params.\_meta} keys on MCP requests, and in headers on model
+requests; the gateway removes them before forwarding.
+
+\subsection{Conversation Labels}
+\label{sec:labels}
+
+Each MCP tool result carries a provenance record in its \texttt{\_meta}:
+server, tool, origin, a hash of the content, the argument names (never
+values) and a classification from \lbl{public}, \lbl{internal},
+\lbl{confidential} and \lbl{highly-confidential}. As the response
+passes back, ext\_proc adds the classification to the labels of the
+conversation, keyed by tenant and conversation id. A request may add
+labels to its conversation, for example when the user marks a task
+sensitive, but no request can remove one. The label is metadata for the
+gateway: the agent gives the model only the result's content, so
+the model cannot reason about, or argue its way around, the label.
+
+\subsection{Policies}
+\label{sec:policy}
+
+Every request becomes one Cedar authorization request. The principal is
+a \texttt{Chat} entity whose \texttt{tags} attribute is the
+conversation's label set. The action is \texttt{call\_tool} for an MCP
+\texttt{tools/call}, \texttt{discover} for other MCP messages and
+\texttt{invoke} for any request without a JSON-RPC body, whatever its
+HTTP method, such as a model call. The resource
+is a \texttt{Target} with the destination \texttt{service} (from
+\texttt{Host}) and \texttt{tool}. The control plane validates each
+policy against this schema when it is created. Because Cedar denies by
+default, a tenant starts with a baseline \texttt{permit} and restricts
+from there. The policy behind our motivating example is:
+
+\begin{lstlisting}[language=cedar]
+forbid (principal,
+        action == Action::"call_tool", resource)
+when { principal.tags.contains("internal") &&
+       ["github"].contains(resource.service) };
+\end{lstlisting}
+
+Cedar answers only permit or deny, but a gateway can do more than
+forward or drop. A \texttt{@verdict} annotation on each policy selects
+one of four verdicts (Table~\ref{tab:verdicts}). \emph{Transform}
+forwards the request after pattern-based redaction of personal data.
+\emph{Sanitize} blocks the call but grants the conversation one retry of
+the same tool, which the gateway redacts before forwarding; this gives
+an agent a way to complete a task with minimal arguments. A blocked tool
+call is returned as an ordinary MCP tool result with
+\texttt{isError} set, naming the policy and the labels that triggered
+it, so the model can explain the failure instead of crashing.
+
+\begin{table}[t]
+  \caption{Gateway verdicts. A forbid overrides any permit; among
+    matching policies, the later rows take precedence.}
+  \label{tab:verdicts}
+  \small
+  \begin{tabular}{@{}llp{0.52\linewidth}@{}}
+    \toprule
+    Effect & \texttt{@verdict} & Gateway action\\
+    \midrule
+    permit & allow & Forward unchanged (default)\\
+    permit & transform & Redact personal data, then forward\\
+    forbid & sanitize & Block; allow one redacted retry\\
+    forbid & deny & Block; do not retry (default)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Monotonicity}
+Within a conversation the label set only grows. If every
+\texttt{forbid} condition is monotone in the labels, meaning it tests
+labels only with \texttt{contains} or \texttt{containsAny} and never
+under a negation, then adding labels can only turn more forbids
+on. Hence, for a fixed policy set, a request that is denied in a
+conversation stays denied for every later request in that conversation
+with the same action and target: reading more data never reopens a
+closed destination. This holds for all policies in this paper and is
+a syntactic condition the control plane can check.
+
+\subsection{Control Plane}
+\label{sec:cp}
+
+The control plane stores each tenant's policies and serves them over a
+REST API. A gateway loads a tenant's policies on first use, compiles
+them into a Cedar policy set and caches it; at most every 5\,s it
+revalidates with an HTTP entity tag, and the control plane answers
+\texttt{304} when nothing changed. If the control plane is unreachable,
+the last good set stays in force; a tenant whose policies were never
+loaded is denied. A policy change therefore reaches every gateway within
+one refresh interval, without restarting anything.
+
+\section{Implementation}
+\label{sec:impl}
+
+The prototype (Table~\ref{tab:impl}) runs Envoy~1.34 with a Python gRPC
+policy engine that implements both the ext\_authz and ext\_proc
+services and evaluates policies with the Cedar Python bindings. The
+engine and Envoy share one network namespace, as two containers in a
+pod would; the engine listens only on loopback, so only Envoy can reach
+it. Conversation state lives in memory in the engine, with an idle
+expiry and a cap on the number of conversations. The control plane is a
+Python HTTP service over SQLite. For evaluation we built two mock MCP
+servers that follow the 2026-07-28 revision: an email server whose
+results are \lbl{internal} and a GitHub server that records but never
+posts comments. A LangChain agent uses the official MCP SDK and sends
+all model and tool traffic through the gateway.
+
+\begin{table}[t]
+  \caption{Prototype components (non-blank, non-comment lines).}
+  \label{tab:impl}
+  \small
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Component & Technology & Lines\\
+    \midrule
+    Gateway configuration & Envoy 1.34 (YAML) & 148\\
+    Policy engine & Python, gRPC, cedarpy & 892\\
+    Control plane & Python, SQLite & 359\\
+    Mock MCP servers & Python standard library & 585\\
+    Agent & LangChain, MCP SDK & 223\\
+    Tests (91) & Python \texttt{unittest} & 1084\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Three details mattered in practice. First, ext\_authz cannot modify a
+request body, so redaction happens in ext\_proc, which must also rewrite
+\texttt{Content-Length} when the body shrinks. Second, sensitive values
+can appear in a URL's query string, which a body mutation cannot reach,
+so ext\_proc rewrites the path as well. Third, model routes skip
+response buffering in ext\_proc so that streamed completions still
+stream.
+
+\section{Evaluation}
+\label{sec:eval}
+
+We ask: does the gateway enforce the policies as intended
+(\S\ref{sec:eval:policy}), what does it cost per request
+(\S\ref{sec:eval:overhead}), and how fast do policy changes take
+effect (\S\ref{sec:eval:update})? All measurements ran on one Apple
+M5~Max laptop under Docker Desktop (18 CPUs), with the client,
+gateway, control plane and tool servers in containers on one Docker
+network, so latencies exclude wide-area network time.
+
+\subsection{Policy Enforcement}
+\label{sec:eval:policy}
+
+We scripted 16 scenarios with a stdlib MCP client against four tenants:
+baseline only; baseline plus the forbid of \S\ref{sec:policy}; the same
+rule as \texttt{sanitize}; and a \texttt{transform} rule for
+conversations labeled \lbl{external}. Table~\ref{tab:scenarios} lists
+them; every observed verdict matched the expected one. The central
+result is the motivating example: with the baseline alone, reading the
+email and then posting to GitHub succeeds; after the customer adds one
+policy, the same sequence is blocked, and every later GitHub call in
+that conversation is blocked too. The same conversation identifier
+under another tenant is unaffected, and a fresh conversation can still
+post. A sanitized retry reached the server as \texttt{Contact
+[REDACTED:pii.email@corp.example] or [REDACTED:pii.phone:7788]}. In
+addition, the 91 unit, conformance and end-to-end tests of the
+prototype pass.
+
+\begin{table}[t]
+  \caption{Policy scenarios: expected and observed verdict (all 16
+    matched). ``Then'' means in the same conversation.}
+  \label{tab:scenarios}
+  \small
+  \begin{tabular}{@{}p{0.70\linewidth}l@{}}
+    \toprule
+    Scenario & Verdict\\
+    \midrule
+    Read email, then post to GitHub (baseline only) & allow\\
+    Read email, then post to GitHub (with forbid) & deny\\
+    \quad then post again & deny\\
+    \quad same conversation id, other tenant & allow\\
+    Post to GitHub in a fresh conversation & allow\\
+    Caller adds label \lbl{internal}, then posts & deny\\
+    Sanitize rule: first post after reading email & sanitize\\
+    \quad then the one retry (redacted) & transform\\
+    \quad then another post & sanitize\\
+    Transform rule: SSN and card number in arguments & transform\\
+    \texttt{Host} names the control plane & deny\\
+    No tenant: \texttt{tools/list} & allow\\
+    No tenant: \texttt{tools/call} & deny\\
+    Unknown tenant & deny\\
+    JSON-RPC batch & HTTP 400\\
+    \texttt{Mcp-Name} header disagrees with body & HTTP 400\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Overhead}
+\label{sec:eval:overhead}
+
+Table~\ref{tab:latency} reports end-to-end latency of 1000 sequential
+tool calls per configuration, after 50 warm-up calls, each on a new
+HTTP connection, measured at the client. Calling a tool directly takes
+0.33\,ms at the median. Through the gateway, an allowed call takes
+1.23\,ms, so mediation adds about 0.9\,ms: two gRPC round trips to the
+policy engine, buffering of the request and response bodies, and a
+Cedar evaluation. Redaction adds about 0.07\,ms more. A denied call
+completes in 0.51\,ms because the gateway answers it without contacting
+the tool. Our tools are local mocks, so the direct baseline is near a
+lower bound; next to a remote tool or model call (tens of milliseconds
+to seconds), 0.9\,ms is small.
+
+\begin{table}[t]
+  \caption{Tool call latency in ms ($n=1000$ each).}
+  \label{tab:latency}
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Configuration & p50 & p90 & p99\\
+    \midrule
+    Email, direct & 0.33 & 0.35 & 0.39\\
+    Email, gateway, allow & 1.23 & 1.31 & 1.55\\
+    GitHub, direct & 0.34 & 0.37 & 0.74\\
+    GitHub, gateway, allow & 1.23 & 1.34 & 2.26\\
+    GitHub, gateway, transform & 1.30 & 1.39 & 1.59\\
+    GitHub, gateway, deny & 0.51 & 0.55 & 1.04\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Policy evaluation itself is a small part of this. Measured inside the
+engine, one decision, including conversion of the request to Cedar
+entities, takes a median of 31\,\textmu s with 2 policies, 36\,\textmu s
+with 10, 92\,\textmu s with 100 and 653\,\textmu s with 1000. Cost grows
+roughly linearly with policy count, so large tenants would benefit from
+indexing policies by service.
+
+\subsection{Policy Updates}
+\label{sec:eval:update}
+
+We measured the time from a control-plane API call to the first gateway
+decision that reflects it, polling every 20\,ms, over 10 rounds of
+adding and then deleting the forbid policy. Adding took a median of
+5.01\,s (range 5.00--5.02\,s) and removing 5.02\,s (5.01--5.03\,s). The
+delay is the cache refresh interval (\S\ref{sec:cp}), not a per-call
+fetch. Streaming changes to gateways, as Envoy's xDS does for its
+configuration, would apply them in near real time and keep the cache.
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\paragraph{Precision}
+Labels apply to the whole conversation, so after reading one internal
+email, every later GitHub call in that conversation is blocked, even one
+unrelated to the email. This over-approximation is the price of not
+changing the agent; in-agent approaches~\cite{camel,fides} track flows
+per value.
+
+\paragraph{Parallel calls}
+If the model requests two tools in one turn, both are checked against
+the labels at that moment, before either result has arrived. The
+arguments of the second call cannot contain data the model has not yet
+seen, but a later turn could. Serializing a conversation's tool calls
+at the gateway would close this gap at the cost of parallelism.
+
+\paragraph{Identity and state}
+The prototype trusts the tenant and conversation identifiers the client
+sends, so a client that starts a fresh conversation starts with no
+labels; binding them to an authenticated session (mTLS or signed tokens)
+is required for A3. Conversation state is in memory per gateway and
+expires after an idle period, which also drops its labels; multiple
+gateways need routing by conversation or a shared store.
+
+\paragraph{Labels and redaction}
+Labels are only as good as the provenance tools attach (A2). The
+prototype also reads provenance only from JSON results, so a server that
+streams a result as SSE goes unlabeled. A gateway should parse the
+stream, treat unlabeled results as the most sensitive class, or classify
+results itself. Redaction is pattern-based: it catches personal data
+and credentials, not confidential prose, so \texttt{sanitize} relies on
+the agent sending minimal arguments, and each block grants one new
+retry.
+
+\paragraph{The model as a destination}
+Tool results also flow to the model provider. Because model requests are
+mediated too (action \texttt{invoke}), a customer can write policies
+that restrict which providers a labeled conversation may use.
+
+\paragraph{Other protocols}
+\sys{} already mediates two protocols, MCP for tools and the chat API
+for models. From any protocol it needs three things: a destination it
+can read from the request, an action it can classify, and a provenance
+record on each result. Agent-to-agent protocols provide the first two
+but not the third. A2A~\cite{a2a} binds its operations to JSON-RPC,
+gRPC and REST, and NLIP~\cite{nlip}, Ecma's standard for agent
+interaction, to HTTP, WebSocket and AMQP. In both, a message is
+addressed to an agent, not to a named tool, so a policy can restrict
+which agents a labeled conversation reaches but not which capability it
+invokes, and provenance needs a metadata convention the parties agree
+on, as \texttt{\_meta} is for MCP. Only request--response bindings
+preserve one decision per message: over a WebSocket the gateway
+authorizes the connection, and a broker such as AMQP takes the gateway
+off the path unless it fronts the broker.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Information-flow control}
+Lattice-based flow control~\cite{denning1976} and decentralized
+labels~\cite{myers1997} are the foundation. Flume~\cite{flume} and
+HiStar~\cite{histar} enforce labels in the operating system, outside
+the application; \sys{} applies the same idea to agent protocols, at
+conversation granularity.
+
+\paragraph{Networking}
+Ethane~\cite{ethane} and SANE~\cite{sane} enforce a centrally specified
+policy on switches that every flow must traverse; \sys{} keeps this
+split, with Envoy as the switch and the control plane as the
+controller. Tran et al.~\cite{agentnet} propose a reference architecture
+in which a sidecar mediates each agent action as allow, redact, deny or
+escalate, combining deterministic rules with a semantic engine for
+context. They leave open how to control what flows into an agent, and
+suggest that senders attach labels agreed in advance. \sys{} is a concrete instance of the deterministic
+half: its context is the conversation's label set, and the labels that
+tools declare on their results are such an agreement. A semantic engine
+could be added as another decision source behind the same filters.
+
+\paragraph{Securing agents}
+Indirect prompt injection~\cite{greshake2023} and agent benchmarks
+such as AgentDojo~\cite{agentdojo} motivate system-level defenses.
+CaMeL~\cite{camel} and FIDES~\cite{fides} track flows inside the agent
+with more precision but require changing it. Progent~\cite{progent}
+restricts which tools an agent may call through privilege policies, and
+IsolateGPT~\cite{isolategpt} isolates applications from each other
+inside an LLM system. Guardrail systems~\cite{llamaguard,nemoguardrails,
+llamafirewall} classify individual inputs and outputs. \sys{} is
+complementary: it holds state across requests and leaves the policy with
+the data owner.
+
+\paragraph{Authorization infrastructure}
+External authorization at a proxy, often with OPA~\cite{opa}, is common
+in service meshes, and XACML~\cite{xacml} defines the
+administration, decision and enforcement roles we follow. These systems
+decide each request independently; \sys{} adds conversation labels as
+decision state. Cedar~\cite{cedar} supplies validation and analysis.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\sys{} shows that information-flow control for AI agents can be
+enforced at the protocol layer, under customer-written policies,
+without changing agents or tools. A gateway that learns conversation
+labels from tool provenance and evaluates Cedar policies blocked
+cross-tool leaks in all tested scenarios at under 1\,ms per allowed
+call. Binding identities, verifying policies before deployment,
+evaluating against adversarial benchmarks, mediating agent-to-agent
+protocols, and letting policies govern updates to persistent memory
+based on session context are the next steps.
+
+%% ===================== END OF MAIN CONTENT (5 PAGES) =====================
+
+%%
+%% The acknowledgments section is defined using the "acks" environment
+%% (and NOT an unnumbered section). This ensures the proper
+%% identification of the section in the article metadata, and the
+%% consistent spelling of the heading.
+%% AGENT GATE: add acknowledgments here, if any.
+%%\begin{acks}
+%%\end{acks}
+
+
+\section*{Ethics and Privacy Statement}
+
+\sys{} is a defensive system that reduces the risk of AI agents
+disclosing sensitive data. Because the gateway sees all agent traffic,
+it is itself a sensitive component: it must be operated by a party the
+data owner trusts, and its logs, which record decisions and labels but
+not request content, should be protected accordingly. Policies can
+over-block and disrupt legitimate work, and the same mechanism could be
+used to monitor users; deployments should make policies visible to the
+people they govern. Our evaluation used synthetic data and mock services
+only and involved no human subjects.
+
+%%
+%% The next two lines define the bibliography style to be used, and
+%% the bibliography file.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+
+%%
+%% If your work has an appendix, this is the place to put it.
+\appendix
+
+\section{Example Policies}
+\label{app:policies}
+
+Each tenant starts with a baseline that permits everything,
+\lstinline[language=cedar]{permit (principal, action, resource);}.
+A sanitize variant of the motivating rule, which also covers
+model calls:
+
+\begin{lstlisting}[language=cedar]
+@verdict("sanitize")
+forbid (principal,
+        action in [Action::"call_tool", Action::"invoke"],
+        resource)
+when { principal.tags.contains("internal") &&
+       ["github"].contains(resource.service) };
+\end{lstlisting}
+
+\noindent Redaction of personal data in conversations labeled
+\lbl{external}:
+
+\begin{lstlisting}[language=cedar]
+@verdict("transform")
+permit (principal,
+        action in [Action::"call_tool", Action::"invoke"],
+        resource)
+when { principal.tags.contains("external") };
+\end{lstlisting}
+
+\section{Gateway Decision Log}
+\label{app:log}
+
+For the blocked post in the motivating example, the policy engine logs
+the Cedar request it evaluated and the deciding policy:
+
+\begin{lstlisting}
+principal=Chat{tags: ["internal"]}
+action=Action::"call_tool"
+resource=Target{service: "github",
+                tool: "post_issue_comment"}
+-> Deny by ['internal-context-to-external-tools']
+\end{lstlisting}
+
+\section{Reproducing the Evaluation}
+\label{app:repro}
+
+The system starts with \texttt{docker compose up -d -{}-build} from
+the repository root. The tests run with \texttt{python -m unittest} in each
+component's directory; the end-to-end tests run when the
+\texttt{GATEWAY} and \texttt{CONTROLPLANE} environment variables point
+at a running stack. The script \nolinkurl{paper/eval/bench.py} runs the
+scenarios and all measurements of \S\ref{sec:eval} with the
+repository's stdlib MCP client, from a container on the same Docker
+network as the gateway. The results reported here are in
+\nolinkurl{paper/eval/results.json}.
+
+\end{document}
+\endinput
+%%
+%% End of file `agent-gate.tex'.

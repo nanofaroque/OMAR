@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "email": {"type": "http", "url": "http://email:8083/mcp"},
+    "github": {"type": "http", "url": "http://github:8084/mcp"}
+  }
+}

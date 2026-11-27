@@ -1,0 +1,4 @@
+grpcio==1.84.0
+protobuf>=5.27
+xds-protos>=0.0.11
+cedarpy==4.12.2

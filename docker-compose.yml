@@ -1,0 +1,96 @@
+# The whole system: control plane, gateway pair (data plane), and the mock MCP
+# tool servers. Run from the repo root: docker compose up -d --build
+name: agent-gate
+
+x-tool: &tool
+  build: ./mcp-servers
+  image: mcp-servers:latest
+  healthcheck:
+    test: ["CMD", "python", "-c", "import os,urllib.request;urllib.request.urlopen('http://127.0.0.1:%s/healthz' % os.environ['PORT'])"]
+    interval: 3s
+    timeout: 2s
+    retries: 10
+
+services:
+  # Mock MCP tool servers (mcp-servers/). Adding one here needs no Envoy change: the gateway routes by
+  # Host header, and each tenant's Cedar policies decide what a tool may receive.
+  email:
+    <<: *tool
+    command: ["python", "-m", "tools.mail"]
+    environment: { LOG_LEVEL: INFO, PORT: "8083" }
+
+  # Mock GitHub: an external destination (posts nothing). What it receives is
+  # shown read-only at http://localhost:8085; its MCP port stays unpublished,
+  # so agents reach it only through the gateway.
+  github:
+    <<: *tool
+    command: ["python", "-m", "tools.github"]
+    environment: { LOG_LEVEL: INFO, PORT: "8084", VIEW_PORT: "8080" }
+    ports:
+      - "127.0.0.1:8085:8080"
+
+  # Control plane: tenants' Cedar policies (SQLite on a volume). The demo
+  # tenant is seeded on first start. Published on :8090 for the policy API.
+  controlplane:
+    build: ./controlplane
+    image: controlplane:latest
+    ports:
+      - "8090:8090"
+    environment:
+      LOG_LEVEL: INFO
+      DB_PATH: /data/controlplane.db
+      SEED_DIR: /app/controlplane/pap/seed
+      # CONTROLPLANE_TOKEN: set to require "Authorization: Bearer <token>"
+    volumes:
+      - controlplane-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8090/healthz')"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  # Gateway pair: Envoy plus its policy sidecar. They share one network
+  # namespace (like two containers in a Kubernetes pod), so Envoy reaches the
+  # policy server on 127.0.0.1 and only Envoy's ports are published. Scale by
+  # running more pairs; each loads the same rules.
+  envoy:
+    image: envoyproxy/envoy:v1.34-latest
+    depends_on:
+      email:
+        condition: service_healthy
+      github:
+        condition: service_healthy
+    ports:
+      - "10000:10000"
+      - "9901:9901"
+    volumes:
+      - ./dataplane/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    command: ["-c", "/etc/envoy/envoy.yaml", "-l", "info"]
+
+  policy:
+    build: ./dataplane
+    image: dataplane-policy:latest
+    command: ["python", "-m", "policy.server"]
+    network_mode: "service:envoy"
+    depends_on:
+      controlplane:
+        condition: service_healthy
+      envoy:
+        condition: service_started
+        # The shared namespace belongs to Envoy; if Envoy is recreated, the
+        # sidecar must be recreated with it.
+        restart: true
+    environment:
+      LOG_LEVEL: INFO
+      POLICY_HOST: 127.0.0.1
+      CONTROLPLANE_URL: http://controlplane:8090
+      # Policy changes in the control plane apply within this many seconds.
+      POLICY_REFRESH_SECONDS: "5"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',50051),2)"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+volumes:
+  controlplane-data:
